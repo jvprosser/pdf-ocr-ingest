@@ -1,0 +1,1030 @@
+{
+  "flowContents": {
+    "identifier": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5",
+    "name": "PDF OCR Ingest",
+    "comments": "Ingest PDFs. Keep the embedded text layer when it is long enough. OCR the rest with Tesseract. Write one JSON document per file.",
+    "position": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "processGroups": [],
+    "remoteProcessGroups": [],
+    "processors": [
+      {
+        "identifier": "6aba2083-ce17-58cf-9324-8e72191a597e",
+        "name": "List PDF",
+        "comments": "",
+        "position": {
+          "x": 0.0,
+          "y": 240.0
+        },
+        "type": "org.apache.nifi.processors.standard.ListFile",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "nifi-standard-nar",
+          "version": "2.4.0"
+        },
+        "properties": {
+          "Input Directory": "#{input.directory}",
+          "Recurse Subdirectories": "false",
+          "File Filter": "(?i).*\\.pdf",
+          "Listing Strategy": "timestamps",
+          "Minimum File Age": "5 sec",
+          "Input Directory Location": "Local"
+        },
+        "propertyDescriptors": {
+          "Input Directory": {
+            "name": "Input Directory",
+            "displayName": "Input Directory",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Recurse Subdirectories": {
+            "name": "Recurse Subdirectories",
+            "displayName": "Recurse Subdirectories",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "File Filter": {
+            "name": "File Filter",
+            "displayName": "File Filter",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Listing Strategy": {
+            "name": "Listing Strategy",
+            "displayName": "Listing Strategy",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Minimum File Age": {
+            "name": "Minimum File Age",
+            "displayName": "Minimum File Age",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Input Directory Location": {
+            "name": "Input Directory Location",
+            "displayName": "Input Directory Location",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          }
+        },
+        "style": {},
+        "schedulingPeriod": "30 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "executionNode": "PRIMARY",
+        "penaltyDuration": "30 sec",
+        "yieldDuration": "1 sec",
+        "bulletinLevel": "WARN",
+        "runDurationMillis": 0,
+        "concurrentlySchedulableTaskCount": 1,
+        "autoTerminatedRelationships": [],
+        "scheduledState": "ENABLED",
+        "retryCount": 0,
+        "retriedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "maxBackoffPeriod": "10 mins",
+        "componentType": "PROCESSOR",
+        "groupIdentifier": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5"
+      },
+      {
+        "identifier": "52fe4691-14af-5527-98f3-0d42e8c6bff4",
+        "name": "Fetch PDF",
+        "comments": "",
+        "position": {
+          "x": 320.0,
+          "y": 240.0
+        },
+        "type": "org.apache.nifi.processors.standard.FetchFile",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "nifi-standard-nar",
+          "version": "2.4.0"
+        },
+        "properties": {
+          "File to Fetch": "${absolute.path}/${filename}",
+          "Completion Strategy": "None"
+        },
+        "propertyDescriptors": {
+          "File to Fetch": {
+            "name": "File to Fetch",
+            "displayName": "File to Fetch",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Completion Strategy": {
+            "name": "Completion Strategy",
+            "displayName": "Completion Strategy",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          }
+        },
+        "style": {},
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "executionNode": "ALL",
+        "penaltyDuration": "30 sec",
+        "yieldDuration": "1 sec",
+        "bulletinLevel": "WARN",
+        "runDurationMillis": 0,
+        "concurrentlySchedulableTaskCount": 1,
+        "autoTerminatedRelationships": [],
+        "scheduledState": "ENABLED",
+        "retryCount": 0,
+        "retriedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "maxBackoffPeriod": "10 mins",
+        "componentType": "PROCESSOR",
+        "groupIdentifier": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5"
+      },
+      {
+        "identifier": "588befdd-1c48-5bcd-992b-688e562e556d",
+        "name": "Detect PDF Text",
+        "comments": "",
+        "position": {
+          "x": 640.0,
+          "y": 240.0
+        },
+        "type": "DetectPdfText",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "python-extensions",
+          "version": "1.0.0"
+        },
+        "properties": {
+          "Minimum Text Characters": "#{minimum.text.characters}"
+        },
+        "propertyDescriptors": {
+          "Minimum Text Characters": {
+            "name": "Minimum Text Characters",
+            "displayName": "Minimum Text Characters",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          }
+        },
+        "style": {},
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "executionNode": "ALL",
+        "penaltyDuration": "30 sec",
+        "yieldDuration": "1 sec",
+        "bulletinLevel": "WARN",
+        "runDurationMillis": 0,
+        "concurrentlySchedulableTaskCount": 1,
+        "autoTerminatedRelationships": [
+          "original"
+        ],
+        "scheduledState": "ENABLED",
+        "retryCount": 2,
+        "retriedRelationships": [
+          "failure"
+        ],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "maxBackoffPeriod": "10 mins",
+        "componentType": "PROCESSOR",
+        "groupIdentifier": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5"
+      },
+      {
+        "identifier": "7a385bb2-d0b2-5db9-86e4-8b0dc77c2ae0",
+        "name": "OCR PDF",
+        "comments": "",
+        "position": {
+          "x": 960.0,
+          "y": 40.0
+        },
+        "type": "OcrPdf",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "python-extensions",
+          "version": "1.0.0"
+        },
+        "properties": {
+          "OCR Language": "#{ocr.language}",
+          "Render DPI": "#{render.dpi}",
+          "Tesseract Command": "#{tesseract.command}"
+        },
+        "propertyDescriptors": {
+          "OCR Language": {
+            "name": "OCR Language",
+            "displayName": "OCR Language",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Render DPI": {
+            "name": "Render DPI",
+            "displayName": "Render DPI",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Tesseract Command": {
+            "name": "Tesseract Command",
+            "displayName": "Tesseract Command",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          }
+        },
+        "style": {},
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "executionNode": "ALL",
+        "penaltyDuration": "30 sec",
+        "yieldDuration": "1 sec",
+        "bulletinLevel": "WARN",
+        "runDurationMillis": 0,
+        "concurrentlySchedulableTaskCount": 1,
+        "autoTerminatedRelationships": [
+          "original"
+        ],
+        "scheduledState": "ENABLED",
+        "retryCount": 2,
+        "retriedRelationships": [
+          "failure"
+        ],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "maxBackoffPeriod": "10 mins",
+        "componentType": "PROCESSOR",
+        "groupIdentifier": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5"
+      },
+      {
+        "identifier": "edc6a2ab-1f18-5430-805b-cf366c7e91da",
+        "name": "Package Ingest Document",
+        "comments": "",
+        "position": {
+          "x": 1280.0,
+          "y": 240.0
+        },
+        "type": "PackageIngestDocument",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "python-extensions",
+          "version": "1.0.0"
+        },
+        "properties": {},
+        "propertyDescriptors": {},
+        "style": {},
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "executionNode": "ALL",
+        "penaltyDuration": "30 sec",
+        "yieldDuration": "1 sec",
+        "bulletinLevel": "WARN",
+        "runDurationMillis": 0,
+        "concurrentlySchedulableTaskCount": 1,
+        "autoTerminatedRelationships": [
+          "original"
+        ],
+        "scheduledState": "ENABLED",
+        "retryCount": 2,
+        "retriedRelationships": [
+          "failure"
+        ],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "maxBackoffPeriod": "10 mins",
+        "componentType": "PROCESSOR",
+        "groupIdentifier": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5"
+      },
+      {
+        "identifier": "ed47f0ee-e5e4-552f-af89-481f79d50206",
+        "name": "Put JSON",
+        "comments": "",
+        "position": {
+          "x": 1600.0,
+          "y": 240.0
+        },
+        "type": "org.apache.nifi.processors.standard.PutFile",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "nifi-standard-nar",
+          "version": "2.4.0"
+        },
+        "properties": {
+          "Directory": "#{output.directory}",
+          "Conflict Resolution Strategy": "replace",
+          "Create Missing Directories": "true"
+        },
+        "propertyDescriptors": {
+          "Directory": {
+            "name": "Directory",
+            "displayName": "Directory",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Conflict Resolution Strategy": {
+            "name": "Conflict Resolution Strategy",
+            "displayName": "Conflict Resolution Strategy",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Create Missing Directories": {
+            "name": "Create Missing Directories",
+            "displayName": "Create Missing Directories",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          }
+        },
+        "style": {},
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "executionNode": "ALL",
+        "penaltyDuration": "30 sec",
+        "yieldDuration": "1 sec",
+        "bulletinLevel": "WARN",
+        "runDurationMillis": 0,
+        "concurrentlySchedulableTaskCount": 1,
+        "autoTerminatedRelationships": [
+          "success"
+        ],
+        "scheduledState": "ENABLED",
+        "retryCount": 0,
+        "retriedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "maxBackoffPeriod": "10 mins",
+        "componentType": "PROCESSOR",
+        "groupIdentifier": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5"
+      },
+      {
+        "identifier": "255c2ca8-aafa-52a2-be63-362733729094",
+        "name": "Put Failure",
+        "comments": "",
+        "position": {
+          "x": 1280.0,
+          "y": 520.0
+        },
+        "type": "org.apache.nifi.processors.standard.PutFile",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "nifi-standard-nar",
+          "version": "2.4.0"
+        },
+        "properties": {
+          "Directory": "#{failure.directory}",
+          "Conflict Resolution Strategy": "replace",
+          "Create Missing Directories": "true"
+        },
+        "propertyDescriptors": {
+          "Directory": {
+            "name": "Directory",
+            "displayName": "Directory",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Conflict Resolution Strategy": {
+            "name": "Conflict Resolution Strategy",
+            "displayName": "Conflict Resolution Strategy",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Create Missing Directories": {
+            "name": "Create Missing Directories",
+            "displayName": "Create Missing Directories",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          }
+        },
+        "style": {},
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "executionNode": "ALL",
+        "penaltyDuration": "30 sec",
+        "yieldDuration": "1 sec",
+        "bulletinLevel": "WARN",
+        "runDurationMillis": 0,
+        "concurrentlySchedulableTaskCount": 1,
+        "autoTerminatedRelationships": [
+          "success"
+        ],
+        "scheduledState": "ENABLED",
+        "retryCount": 0,
+        "retriedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "maxBackoffPeriod": "10 mins",
+        "componentType": "PROCESSOR",
+        "groupIdentifier": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5"
+      },
+      {
+        "identifier": "621a3a04-3822-5929-b6ea-71be9afca408",
+        "name": "Log Failure",
+        "comments": "",
+        "position": {
+          "x": 1600.0,
+          "y": 520.0
+        },
+        "type": "org.apache.nifi.processors.standard.LogAttribute",
+        "bundle": {
+          "group": "org.apache.nifi",
+          "artifact": "nifi-standard-nar",
+          "version": "2.4.0"
+        },
+        "properties": {
+          "Log Level": "warn",
+          "Log Payload": "false",
+          "Log Prefix": "PDF OCR ingest failure",
+          "Attributes to Log": "filename,absolute.path,pdf.ocr.error,pdf.extraction.method,pdf.page.count"
+        },
+        "propertyDescriptors": {
+          "Log Level": {
+            "name": "Log Level",
+            "displayName": "Log Level",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Log Payload": {
+            "name": "Log Payload",
+            "displayName": "Log Payload",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Log Prefix": {
+            "name": "Log Prefix",
+            "displayName": "Log Prefix",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          },
+          "Attributes to Log": {
+            "name": "Attributes to Log",
+            "displayName": "Attributes to Log",
+            "identifiesControllerService": false,
+            "sensitive": false,
+            "dynamic": false
+          }
+        },
+        "style": {},
+        "schedulingPeriod": "0 sec",
+        "schedulingStrategy": "TIMER_DRIVEN",
+        "executionNode": "ALL",
+        "penaltyDuration": "30 sec",
+        "yieldDuration": "1 sec",
+        "bulletinLevel": "WARN",
+        "runDurationMillis": 0,
+        "concurrentlySchedulableTaskCount": 1,
+        "autoTerminatedRelationships": [
+          "success"
+        ],
+        "scheduledState": "ENABLED",
+        "retryCount": 0,
+        "retriedRelationships": [],
+        "backoffMechanism": "PENALIZE_FLOWFILE",
+        "maxBackoffPeriod": "10 mins",
+        "componentType": "PROCESSOR",
+        "groupIdentifier": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5"
+      }
+    ],
+    "inputPorts": [],
+    "outputPorts": [],
+    "connections": [
+      {
+        "identifier": "28e13fea-3edb-5fe5-bac2-3a37ed903239",
+        "name": "",
+        "source": {
+          "id": "6aba2083-ce17-58cf-9324-8e72191a597e",
+          "type": "PROCESSOR",
+          "groupId": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5",
+          "name": "List PDF",
+          "comments": ""
+        },
+        "destination": {
+          "id": "52fe4691-14af-5527-98f3-0d42e8c6bff4",
+          "type": "PROCESSOR",
+          "groupId": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5",
+          "name": "Fetch PDF",
+          "comments": ""
+        },
+        "labelIndex": 0,
+        "zIndex": 0,
+        "selectedRelationships": [
+          "success"
+        ],
+        "backPressureObjectThreshold": 10000,
+        "backPressureDataSizeThreshold": "1 GB",
+        "flowFileExpiration": "0 sec",
+        "prioritizers": [],
+        "bends": [],
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "partitioningAttribute": "",
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "componentType": "CONNECTION",
+        "groupIdentifier": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5"
+      },
+      {
+        "identifier": "453c2000-fb1b-5d0f-8a14-1e1e7f097f74",
+        "name": "",
+        "source": {
+          "id": "52fe4691-14af-5527-98f3-0d42e8c6bff4",
+          "type": "PROCESSOR",
+          "groupId": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5",
+          "name": "Fetch PDF",
+          "comments": ""
+        },
+        "destination": {
+          "id": "588befdd-1c48-5bcd-992b-688e562e556d",
+          "type": "PROCESSOR",
+          "groupId": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5",
+          "name": "Detect PDF Text",
+          "comments": ""
+        },
+        "labelIndex": 0,
+        "zIndex": 0,
+        "selectedRelationships": [
+          "success"
+        ],
+        "backPressureObjectThreshold": 10000,
+        "backPressureDataSizeThreshold": "1 GB",
+        "flowFileExpiration": "0 sec",
+        "prioritizers": [],
+        "bends": [],
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "partitioningAttribute": "",
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "componentType": "CONNECTION",
+        "groupIdentifier": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5"
+      },
+      {
+        "identifier": "2070ab89-f71a-5717-b5e2-bac22d17d1cc",
+        "name": "",
+        "source": {
+          "id": "52fe4691-14af-5527-98f3-0d42e8c6bff4",
+          "type": "PROCESSOR",
+          "groupId": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5",
+          "name": "Fetch PDF",
+          "comments": ""
+        },
+        "destination": {
+          "id": "5ae80922-bfc9-5f50-b700-61a50e3ada37",
+          "type": "FUNNEL",
+          "groupId": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5",
+          "name": "Failures",
+          "comments": ""
+        },
+        "labelIndex": 0,
+        "zIndex": 0,
+        "selectedRelationships": [
+          "failure",
+          "not.found",
+          "permission.denied"
+        ],
+        "backPressureObjectThreshold": 10000,
+        "backPressureDataSizeThreshold": "1 GB",
+        "flowFileExpiration": "0 sec",
+        "prioritizers": [],
+        "bends": [],
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "partitioningAttribute": "",
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "componentType": "CONNECTION",
+        "groupIdentifier": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5"
+      },
+      {
+        "identifier": "ada57890-2e86-5196-9a8e-e3de7978ceea",
+        "name": "",
+        "source": {
+          "id": "588befdd-1c48-5bcd-992b-688e562e556d",
+          "type": "PROCESSOR",
+          "groupId": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5",
+          "name": "Detect PDF Text",
+          "comments": ""
+        },
+        "destination": {
+          "id": "edc6a2ab-1f18-5430-805b-cf366c7e91da",
+          "type": "PROCESSOR",
+          "groupId": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5",
+          "name": "Package Ingest Document",
+          "comments": ""
+        },
+        "labelIndex": 0,
+        "zIndex": 0,
+        "selectedRelationships": [
+          "text"
+        ],
+        "backPressureObjectThreshold": 10000,
+        "backPressureDataSizeThreshold": "1 GB",
+        "flowFileExpiration": "0 sec",
+        "prioritizers": [],
+        "bends": [],
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "partitioningAttribute": "",
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "componentType": "CONNECTION",
+        "groupIdentifier": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5"
+      },
+      {
+        "identifier": "077e01af-a6e9-5d7a-abbb-3084cbb65b0e",
+        "name": "",
+        "source": {
+          "id": "588befdd-1c48-5bcd-992b-688e562e556d",
+          "type": "PROCESSOR",
+          "groupId": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5",
+          "name": "Detect PDF Text",
+          "comments": ""
+        },
+        "destination": {
+          "id": "7a385bb2-d0b2-5db9-86e4-8b0dc77c2ae0",
+          "type": "PROCESSOR",
+          "groupId": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5",
+          "name": "OCR PDF",
+          "comments": ""
+        },
+        "labelIndex": 0,
+        "zIndex": 0,
+        "selectedRelationships": [
+          "needs_ocr"
+        ],
+        "backPressureObjectThreshold": 10000,
+        "backPressureDataSizeThreshold": "1 GB",
+        "flowFileExpiration": "0 sec",
+        "prioritizers": [],
+        "bends": [],
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "partitioningAttribute": "",
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "componentType": "CONNECTION",
+        "groupIdentifier": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5"
+      },
+      {
+        "identifier": "8252dc5b-7768-529e-a4a5-7d6ae10060fa",
+        "name": "",
+        "source": {
+          "id": "588befdd-1c48-5bcd-992b-688e562e556d",
+          "type": "PROCESSOR",
+          "groupId": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5",
+          "name": "Detect PDF Text",
+          "comments": ""
+        },
+        "destination": {
+          "id": "5ae80922-bfc9-5f50-b700-61a50e3ada37",
+          "type": "FUNNEL",
+          "groupId": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5",
+          "name": "Failures",
+          "comments": ""
+        },
+        "labelIndex": 0,
+        "zIndex": 0,
+        "selectedRelationships": [
+          "failure"
+        ],
+        "backPressureObjectThreshold": 10000,
+        "backPressureDataSizeThreshold": "1 GB",
+        "flowFileExpiration": "0 sec",
+        "prioritizers": [],
+        "bends": [],
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "partitioningAttribute": "",
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "componentType": "CONNECTION",
+        "groupIdentifier": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5"
+      },
+      {
+        "identifier": "7e744ce0-ea6c-58b5-b34f-d10b119fbc87",
+        "name": "",
+        "source": {
+          "id": "7a385bb2-d0b2-5db9-86e4-8b0dc77c2ae0",
+          "type": "PROCESSOR",
+          "groupId": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5",
+          "name": "OCR PDF",
+          "comments": ""
+        },
+        "destination": {
+          "id": "edc6a2ab-1f18-5430-805b-cf366c7e91da",
+          "type": "PROCESSOR",
+          "groupId": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5",
+          "name": "Package Ingest Document",
+          "comments": ""
+        },
+        "labelIndex": 0,
+        "zIndex": 0,
+        "selectedRelationships": [
+          "success"
+        ],
+        "backPressureObjectThreshold": 10000,
+        "backPressureDataSizeThreshold": "1 GB",
+        "flowFileExpiration": "0 sec",
+        "prioritizers": [],
+        "bends": [],
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "partitioningAttribute": "",
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "componentType": "CONNECTION",
+        "groupIdentifier": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5"
+      },
+      {
+        "identifier": "68f41b92-7e8a-5ce3-a95c-54bff647f918",
+        "name": "",
+        "source": {
+          "id": "7a385bb2-d0b2-5db9-86e4-8b0dc77c2ae0",
+          "type": "PROCESSOR",
+          "groupId": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5",
+          "name": "OCR PDF",
+          "comments": ""
+        },
+        "destination": {
+          "id": "5ae80922-bfc9-5f50-b700-61a50e3ada37",
+          "type": "FUNNEL",
+          "groupId": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5",
+          "name": "Failures",
+          "comments": ""
+        },
+        "labelIndex": 0,
+        "zIndex": 0,
+        "selectedRelationships": [
+          "failure"
+        ],
+        "backPressureObjectThreshold": 10000,
+        "backPressureDataSizeThreshold": "1 GB",
+        "flowFileExpiration": "0 sec",
+        "prioritizers": [],
+        "bends": [],
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "partitioningAttribute": "",
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "componentType": "CONNECTION",
+        "groupIdentifier": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5"
+      },
+      {
+        "identifier": "44b78288-b953-5405-aaf9-a1c9bba67e79",
+        "name": "",
+        "source": {
+          "id": "edc6a2ab-1f18-5430-805b-cf366c7e91da",
+          "type": "PROCESSOR",
+          "groupId": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5",
+          "name": "Package Ingest Document",
+          "comments": ""
+        },
+        "destination": {
+          "id": "ed47f0ee-e5e4-552f-af89-481f79d50206",
+          "type": "PROCESSOR",
+          "groupId": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5",
+          "name": "Put JSON",
+          "comments": ""
+        },
+        "labelIndex": 0,
+        "zIndex": 0,
+        "selectedRelationships": [
+          "success"
+        ],
+        "backPressureObjectThreshold": 10000,
+        "backPressureDataSizeThreshold": "1 GB",
+        "flowFileExpiration": "0 sec",
+        "prioritizers": [],
+        "bends": [],
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "partitioningAttribute": "",
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "componentType": "CONNECTION",
+        "groupIdentifier": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5"
+      },
+      {
+        "identifier": "1699910c-6ab6-507b-b9a1-c9f82a8985c6",
+        "name": "",
+        "source": {
+          "id": "edc6a2ab-1f18-5430-805b-cf366c7e91da",
+          "type": "PROCESSOR",
+          "groupId": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5",
+          "name": "Package Ingest Document",
+          "comments": ""
+        },
+        "destination": {
+          "id": "5ae80922-bfc9-5f50-b700-61a50e3ada37",
+          "type": "FUNNEL",
+          "groupId": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5",
+          "name": "Failures",
+          "comments": ""
+        },
+        "labelIndex": 0,
+        "zIndex": 0,
+        "selectedRelationships": [
+          "failure"
+        ],
+        "backPressureObjectThreshold": 10000,
+        "backPressureDataSizeThreshold": "1 GB",
+        "flowFileExpiration": "0 sec",
+        "prioritizers": [],
+        "bends": [],
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "partitioningAttribute": "",
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "componentType": "CONNECTION",
+        "groupIdentifier": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5"
+      },
+      {
+        "identifier": "67c191b8-2217-5c4d-9f8f-3fa2bf40b38f",
+        "name": "",
+        "source": {
+          "id": "5ae80922-bfc9-5f50-b700-61a50e3ada37",
+          "type": "FUNNEL",
+          "groupId": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5",
+          "name": "Failures",
+          "comments": ""
+        },
+        "destination": {
+          "id": "255c2ca8-aafa-52a2-be63-362733729094",
+          "type": "PROCESSOR",
+          "groupId": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5",
+          "name": "Put Failure",
+          "comments": ""
+        },
+        "labelIndex": 0,
+        "zIndex": 0,
+        "selectedRelationships": [
+          ""
+        ],
+        "backPressureObjectThreshold": 10000,
+        "backPressureDataSizeThreshold": "1 GB",
+        "flowFileExpiration": "0 sec",
+        "prioritizers": [],
+        "bends": [],
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "partitioningAttribute": "",
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "componentType": "CONNECTION",
+        "groupIdentifier": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5"
+      },
+      {
+        "identifier": "58030c72-6c3e-5d48-82e7-383171a67dc8",
+        "name": "",
+        "source": {
+          "id": "255c2ca8-aafa-52a2-be63-362733729094",
+          "type": "PROCESSOR",
+          "groupId": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5",
+          "name": "Put Failure",
+          "comments": ""
+        },
+        "destination": {
+          "id": "621a3a04-3822-5929-b6ea-71be9afca408",
+          "type": "PROCESSOR",
+          "groupId": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5",
+          "name": "Log Failure",
+          "comments": ""
+        },
+        "labelIndex": 0,
+        "zIndex": 0,
+        "selectedRelationships": [
+          "failure"
+        ],
+        "backPressureObjectThreshold": 10000,
+        "backPressureDataSizeThreshold": "1 GB",
+        "flowFileExpiration": "0 sec",
+        "prioritizers": [],
+        "bends": [],
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "partitioningAttribute": "",
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "componentType": "CONNECTION",
+        "groupIdentifier": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5"
+      },
+      {
+        "identifier": "5af67619-ab9e-5685-8cf4-c76195833421",
+        "name": "",
+        "source": {
+          "id": "ed47f0ee-e5e4-552f-af89-481f79d50206",
+          "type": "PROCESSOR",
+          "groupId": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5",
+          "name": "Put JSON",
+          "comments": ""
+        },
+        "destination": {
+          "id": "621a3a04-3822-5929-b6ea-71be9afca408",
+          "type": "PROCESSOR",
+          "groupId": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5",
+          "name": "Log Failure",
+          "comments": ""
+        },
+        "labelIndex": 0,
+        "zIndex": 0,
+        "selectedRelationships": [
+          "failure"
+        ],
+        "backPressureObjectThreshold": 10000,
+        "backPressureDataSizeThreshold": "1 GB",
+        "flowFileExpiration": "0 sec",
+        "prioritizers": [],
+        "bends": [],
+        "loadBalanceStrategy": "DO_NOT_LOAD_BALANCE",
+        "partitioningAttribute": "",
+        "loadBalanceCompression": "DO_NOT_COMPRESS",
+        "componentType": "CONNECTION",
+        "groupIdentifier": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5"
+      }
+    ],
+    "labels": [
+      {
+        "identifier": "0c656707-ffd6-56f3-afa7-e3ea64666f81",
+        "position": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "width": 880.0,
+        "height": 96.0,
+        "label": "PDF OCR Ingest. Text-layer PDFs skip OCR. Scanned PDFs go up through OCR PDF. Both paths are packaged as JSON.",
+        "style": {},
+        "zIndex": 0,
+        "componentType": "LABEL",
+        "groupIdentifier": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5"
+      }
+    ],
+    "funnels": [
+      {
+        "identifier": "5ae80922-bfc9-5f50-b700-61a50e3ada37",
+        "name": "Failures",
+        "position": {
+          "x": 960.0,
+          "y": 520.0
+        },
+        "componentType": "FUNNEL",
+        "groupIdentifier": "941ad73d-e9d6-5dd7-8827-9d9f4287f9d5"
+      }
+    ],
+    "controllerServices": [],
+    "defaultFlowFileExpiration": "0 sec",
+    "defaultBackPressureObjectThreshold": 10000,
+    "defaultBackPressureDataSizeThreshold": "1 GB",
+    "flowFileConcurrency": "UNBOUNDED",
+    "flowFileOutboundPolicy": "STREAM_WHEN_AVAILABLE",
+    "parameterContextName": "pdf-ocr-ingest",
+    "componentType": "PROCESS_GROUP"
+  },
+  "externalControllerServices": {},
+  "parameterContexts": {
+    "pdf-ocr-ingest": {
+      "identifier": "9a781e0c-3e3c-51a3-8388-b54e2798ae83",
+      "name": "pdf-ocr-ingest",
+      "description": "Directories and OCR settings for PDF OCR Ingest.",
+      "parameters": [
+        {
+          "name": "input.directory",
+          "description": "Landing directory List PDF reads. The directory must exist on the primary node.",
+          "sensitive": false,
+          "value": "/tmp/pdf-ocr/incoming",
+          "provided": false
+        },
+        {
+          "name": "output.directory",
+          "description": "Directory where Put JSON writes one JSON document per PDF.",
+          "sensitive": false,
+          "value": "/tmp/pdf-ocr/json",
+          "provided": false
+        },
+        {
+          "name": "failure.directory",
+          "description": "Directory where Put Failure writes FlowFiles that could not be read or recognized.",
+          "sensitive": false,
+          "value": "/tmp/pdf-ocr/failure",
+          "provided": false
+        },
+        {
+          "name": "minimum.text.characters",
+          "description": "Detect PDF Text routes to OCR when the text layer has fewer non-whitespace characters than this.",
+          "sensitive": false,
+          "value": "20",
+          "provided": false
+        },
+        {
+          "name": "ocr.language",
+          "description": "Tesseract language code. The matching language data must be installed on the NiFi host.",
+          "sensitive": false,
+          "value": "eng",
+          "provided": false
+        },
+        {
+          "name": "render.dpi",
+          "description": "Resolution used when OCR PDF renders a page.",
+          "sensitive": false,
+          "value": "200",
+          "provided": false
+        },
+        {
+          "name": "tesseract.command",
+          "description": "Tesseract executable. Use an absolute path when it is not on the NiFi process PATH.",
+          "sensitive": false,
+          "value": "tesseract",
+          "provided": false
+        }
+      ],
+      "inheritedParameterContexts": [],
+      "componentType": "PARAMETER_CONTEXT"
+    }
+  },
+  "flowEncodingVersion": "1.0",
+  "parameterProviders": {},
+  "latest": false
+}
